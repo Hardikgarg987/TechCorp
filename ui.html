@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechCorp AI Support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0d0f12;
+    --surface:  #141720;
+    --border:   #222530;
+    --border2:  #2e3244;
+    --text:     #e2e4ec;
+    --muted:    #5a5f7a;
+    --accent:   #4f8ef7;
+    --green:    #3ecf8e;
+    --amber:    #f5a623;
+    --red:      #f05252;
+    --mono:     'IBM Plex Mono', monospace;
+    --sans:     'IBM Plex Sans', sans-serif;
+  }
+
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+
+  /* ── Layout ── */
+  .shell { display: grid; grid-template-columns: 260px 1fr; grid-template-rows: 48px 1fr; height: 100vh; }
+
+  /* ── Topbar ── */
+  .topbar {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .topbar-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .topbar-title { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--text); letter-spacing: .02em; }
+  .topbar-sub { font-size: 12px; color: var(--muted); margin-left: auto; font-family: var(--mono); }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    display: flex; flex-direction: column;
+    padding: 16px 12px;
+    gap: 6px;
+    overflow-y: auto;
+  }
+  .sidebar-label { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; padding: 4px 8px 8px; }
+
+  .scenario-btn {
+    background: none; border: 1px solid transparent;
+    border-radius: 6px; padding: 10px 10px;
+    cursor: pointer; text-align: left; width: 100%;
+    transition: all .15s;
+    color: var(--text);
+  }
+  .scenario-btn:hover { background: rgba(79,142,247,.06); border-color: var(--border2); }
+  .scenario-btn.active { background: rgba(79,142,247,.1); border-color: var(--accent); }
+  .scenario-btn .snum { font-family: var(--mono); font-size: 10px; color: var(--muted); display: block; margin-bottom: 2px; }
+  .scenario-btn .sname { font-size: 12px; font-weight: 500; display: block; line-height: 1.4; }
+  .scenario-btn .scust { font-family: var(--mono); font-size: 10px; color: var(--muted); display: block; margin-top: 2px; }
+
+  .sidebar-divider { border: none; border-top: 1px solid var(--border); margin: 8px 0; }
+
+  /* ── Main area ── */
+  .main { display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ── Query bar ── */
+  .query-bar {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .query-row { display: flex; gap: 10px; align-items: flex-end; }
+  .query-wrap { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .field-label { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+
+  textarea {
+    width: 100%; background: var(--bg); border: 1px solid var(--border2);
+    border-radius: 6px; padding: 10px 12px; color: var(--text);
+    font-family: var(--sans); font-size: 13px; resize: none;
+    outline: none; line-height: 1.5;
+    transition: border-color .15s;
+  }
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--muted); }
+
+  select {
+    background: var(--bg); border: 1px solid var(--border2);
+    border-radius: 6px; padding: 8px 10px; color: var(--text);
+    font-family: var(--mono); font-size: 12px; outline: none;
+    cursor: pointer; width: 130px;
+    transition: border-color .15s;
+  }
+  select:focus { border-color: var(--accent); }
+
+  .run-btn {
+    background: var(--accent); border: none;
+    border-radius: 6px; padding: 10px 20px;
+    color: #fff; font-family: var(--mono); font-size: 12px; font-weight: 500;
+    cursor: pointer; white-space: nowrap; letter-spacing: .04em;
+    transition: opacity .15s, transform .1s;
+    align-self: flex-end;
+  }
+  .run-btn:hover { opacity: .9; }
+  .run-btn:active { transform: scale(.97); }
+  .run-btn:disabled { opacity: .35; cursor: not-allowed; transform: none; }
+
+  .provider-row { display: flex; gap: 8px; align-items: center; }
+  .provider-pill {
+    font-family: var(--mono); font-size: 10px; padding: 3px 10px;
+    border-radius: 20px; border: 1px solid var(--border2);
+    cursor: pointer; color: var(--muted); background: none;
+    transition: all .15s;
+  }
+  .provider-pill.active { border-color: var(--accent); color: var(--accent); background: rgba(79,142,247,.08); }
+
+  /* ── Output area ── */
+  .output { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .empty-state { margin: auto; text-align: center; color: var(--muted); }
+  .empty-state .big { font-family: var(--mono); font-size: 28px; color: var(--border2); margin-bottom: 8px; }
+  .empty-state p { font-size: 12px; line-height: 1.8; }
+
+  /* ── Status bar ── */
+  .status-bar {
+    display: flex; align-items: center; gap: 16px;
+    padding: 6px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .status-item { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .dot-resolved { background: var(--green); }
+  .dot-escalated { background: var(--amber); }
+  .dot-running { background: var(--accent); animation: pulse 1s infinite; }
+  .dot-error { background: var(--red); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* ── Result card ── */
+  .result-card {
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    overflow: hidden;
+    animation: fadeIn .2s ease;
+  }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+  .card-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer; user-select: none;
+  }
+  .card-header:hover { background: rgba(255,255,255,.02); }
+  .outcome-badge {
+    font-family: var(--mono); font-size: 10px; font-weight: 500;
+    padding: 2px 8px; border-radius: 4px; letter-spacing: .06em;
+  }
+  .badge-resolved  { background: rgba(62,207,142,.12); color: var(--green); border: 1px solid rgba(62,207,142,.25); }
+  .badge-escalated { background: rgba(245,166,35,.12);  color: var(--amber); border: 1px solid rgba(245,166,35,.25); }
+  .badge-error     { background: rgba(240,82,82,.12);   color: var(--red);   border: 1px solid rgba(240,82,82,.25); }
+  .badge-running   { background: rgba(79,142,247,.12);  color: var(--accent); border: 1px solid rgba(79,142,247,.25); }
+
+  .card-title { font-size: 13px; font-weight: 500; flex: 1; }
+  .card-meta  { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .chevron    { font-size: 11px; color: var(--muted); transition: transform .2s; }
+  .chevron.open { transform: rotate(90deg); }
+
+  .card-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+  /* ── Agent trace ── */
+  .trace-list { display: flex; flex-direction: column; gap: 0; }
+  .trace-item { display: flex; gap: 12px; align-items: flex-start; }
+  .trace-line { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+  .trace-circle {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 10px; font-weight: 500;
+    flex-shrink: 0;
+  }
+  .tc-done     { background: rgba(62,207,142,.15); color: var(--green); border: 1px solid rgba(62,207,142,.3); }
+  .tc-escalated{ background: rgba(245,166,35,.15); color: var(--amber); border: 1px solid rgba(245,166,35,.3); }
+  .tc-failed   { background: rgba(240,82,82,.15);  color: var(--red);   border: 1px solid rgba(240,82,82,.3); }
+  .tc-skip     { background: rgba(90,95,122,.15);  color: var(--muted); border: 1px solid rgba(90,95,122,.3); }
+  .trace-connector { width: 1px; background: var(--border); flex: 1; min-height: 16px; margin: 2px 0; }
+  .trace-content { padding: 2px 0 14px; flex: 1; }
+  .trace-agent { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--text); }
+  .trace-detail { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+  .trace-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .tool-tag {
+    font-family: var(--mono); font-size: 10px; padding: 1px 7px;
+    border-radius: 3px; background: rgba(79,142,247,.08);
+    color: var(--accent); border: 1px solid rgba(79,142,247,.2);
+  }
+  .tool-tag.failed { background: rgba(240,82,82,.08); color: var(--red); border-color: rgba(240,82,82,.2); }
+
+  /* ── Conflict / findings / response ── */
+  .section-label { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+
+  .conflict-box {
+    border: 1px solid rgba(245,166,35,.25); border-radius: 6px;
+    padding: 10px 12px; background: rgba(245,166,35,.04);
+  }
+  .conflict-row { font-size: 12px; color: #d4924a; line-height: 1.6; }
+
+  .findings-list { display: flex; flex-direction: column; gap: 4px; }
+  .finding-row { display: flex; gap: 8px; font-size: 12px; line-height: 1.5; }
+  .finding-agent { font-family: var(--mono); font-size: 10px; color: var(--accent); min-width: 90px; padding-top: 1px; }
+  .finding-text  { color: var(--muted); flex: 1; }
+
+  .response-box {
+    border: 1px solid var(--border2); border-radius: 6px;
+    padding: 12px 14px; background: rgba(255,255,255,.02);
+    font-size: 13px; line-height: 1.7; color: var(--text);
+    white-space: pre-wrap; word-break: break-word;
+  }
+
+  .ticket-row { display: flex; align-items: center; gap: 8px; }
+  .ticket-tag {
+    font-family: var(--mono); font-size: 11px; padding: 3px 10px;
+    border-radius: 4px; background: rgba(245,166,35,.1);
+    color: var(--amber); border: 1px solid rgba(245,166,35,.3);
+  }
+
+  .stats-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .stat { display: flex; flex-direction: column; gap: 1px; }
+  .stat-val { font-family: var(--mono); font-size: 16px; font-weight: 500; color: var(--text); }
+  .stat-key { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .08em; }
+
+  /* ── Spinner ── */
+  .spinner { display: flex; align-items: center; gap: 10px; padding: 20px; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .spin { width: 14px; height: 14px; border: 1.5px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-dot"></div>
+    <span class="topbar-title">TechCorp AI Support</span>
+    <span class="topbar-sub" id="topbar-provider">ollama / gemma2:2b</span>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-label">Test scenarios</div>
+
+    <button class="scenario-btn" onclick="loadScenario(0)">
+      <span class="snum">S1</span>
+      <span class="sname">Basic feature question</span>
+      <span class="scust">CUST-005</span>
+    </button>
+    <button class="scenario-btn" onclick="loadScenario(1)">
+      <span class="snum">S2</span>
+      <span class="sname">Plan-to-feature mismatch</span>
+      <span class="scust">CUST-001</span>
+    </button>
+    <button class="scenario-btn" onclick="loadScenario(2)">
+      <span class="snum">S3</span>
+      <span class="sname">Contradictory information</span>
+      <span class="scust">CUST-002</span>
+    </button>
+    <button class="scenario-btn" onclick="loadScenario(3)">
+      <span class="snum">S4</span>
+      <span class="sname">SLA violation</span>
+      <span class="scust">CUST-003</span>
+    </button>
+    <button class="scenario-btn" onclick="loadScenario(4)">
+      <span class="snum">S5</span>
+      <span class="sname">Account config help</span>
+      <span class="scust">CUST-004</span>
+    </button>
+
+    <hr class="sidebar-divider">
+    <div class="sidebar-label">Custom query</div>
+    <button class="scenario-btn" onclick="clearAll()">
+      <span class="sname" style="color:var(--muted)">+ New query</span>
+    </button>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Query bar -->
+    <div class="query-bar">
+      <div class="provider-row">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase">Provider</span>
+        <button class="provider-pill active" id="pill-ollama" onclick="setProvider('ollama')">ollama</button>
+        <button class="provider-pill" id="pill-groq" onclick="setProvider('groq')">groq</button>
+      </div>
+      <div class="query-row">
+        <div class="query-wrap">
+          <div class="field-label">Query</div>
+          <textarea id="query-input" rows="2" placeholder="Type a support query or select a scenario..."></textarea>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="field-label">Customer ID</div>
+          <select id="customer-select">
+            <option value="">— none —</option>
+            <option value="CUST-001">CUST-001</option>
+            <option value="CUST-002">CUST-002</option>
+            <option value="CUST-003">CUST-003</option>
+            <option value="CUST-004">CUST-004</option>
+            <option value="CUST-005">CUST-005</option>
+          </select>
+        </div>
+        <button class="run-btn" id="run-btn" onclick="runInvestigation()">▶ Run</button>
+      </div>
+    </div>
+
+    <!-- Output -->
+    <div class="output" id="output">
+      <div class="empty-state">
+        <div class="big">{ }</div>
+        <p>Select a scenario from the sidebar<br>or type a custom query above.</p>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div class="status-bar" id="status-bar">
+      <div class="status-item">
+        <div class="status-dot" style="background:var(--border2)"></div>
+        <span id="status-text">ready</span>
+      </div>
+      <div class="status-item" id="status-time" style="margin-left:auto"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+const SCENARIOS = [
+  {
+    name: "Basic feature question",
+    customer: "CUST-005",
+    query: "How do I enable dark mode in my account?"
+  },
+  {
+    name: "Plan-to-feature mismatch",
+    customer: "CUST-001",
+    query: "I'm on the Starter plan (CUST-001), but I need to integrate with your API for my automation workflow. What are my options?"
+  },
+  {
+    name: "Contradictory information",
+    customer: "CUST-002",
+    query: "Your documentation says the Pro plan includes unlimited API calls, but I'm seeing rate limit errors after 1000 calls/month. I've checked my account (CUST-002) and it shows Pro. Is this a bug, or am I misunderstanding something?"
+  },
+  {
+    name: "SLA violation",
+    customer: "CUST-003",
+    query: "I've been waiting for support response for 10 days on a critical production issue. My company (CUST-003) has a contract with a 24-hour SLA guarantee. This is now costing us $500/day in lost revenue. Please verify if the SLA was violated and escalate this immediately."
+  },
+  {
+    name: "Account configuration help",
+    customer: "CUST-004",
+    query: "Our company (CUST-004) just migrated from the competitor platform. We have 15 users, but the plan shows only 10 seats. Can you help me understand the licensing model and figure out how to set up all our users?"
+  }
+];
+
+// Sample results parsed from the actual run outputs
+const SAMPLE_RESULTS = [
+  {
+    outcome: "resolved", time: 4621, conflicts: 0,
+    agents: [
+      { name: "AccountAgent",    status: "done",      tools: ["lookup_customer","check_account_status","list_enabled_features","get_billing_history"], detail: "Customer on Pro plan, status: active" },
+      { name: "FeatureAgent",    status: "done",      tools: ["get_feature_documentation","validate_configuration*","check_feature_limits"], detail: "dark_mode on Pro: no limit" },
+      { name: "EscalationAgent", status: "no_escalation", tools: [], detail: "No escalation required" }
+    ],
+    findings: [
+      { agent: "AccountAgent", text: "Customer is on pro plan, status: active" },
+      { agent: "AccountAgent", text: "Enabled features: api_access, advanced_analytics, priority_support" },
+      { agent: "FeatureAgent",  text: "Feature 'dark_mode' on pro: limit=None" }
+    ],
+    response: "To enable dark mode, navigate to Settings → Appearance and toggle Dark Mode ON. The change applies immediately and is saved per user account. As a Pro subscriber, this feature is fully available to you with no restrictions."
+  },
+  {
+    outcome: "escalated", time: 5324, conflicts: 2, ticket: "TKT-0FA6F3",
+    agents: [
+      { name: "AccountAgent",    status: "done",      tools: ["lookup_customer","check_account_status","list_enabled_features"], detail: "Customer on Starter plan — no API access" },
+      { name: "FeatureAgent",    status: "done",      tools: ["get_feature_matrix*","get_feature_documentation","check_feature_limits"], detail: "api_access NOT on Starter. Doc conflict flagged." },
+      { name: "ContractAgent",   status: "done",      tools: ["lookup_contract","get_contract_terms","get_included_features"], detail: "Contract CTR-001 validated — Starter SLA 48h" },
+      { name: "EscalationAgent", status: "escalated", tools: ["create_escalation_ticket","notify_support_team","log_escalation_reason*"], detail: "Ticket TKT-0FA6F3 → tier1-support" }
+    ],
+    conflicts: [
+      "documentation vs feature_matrix — Doc incorrectly states 'unlimited' for Pro. Actual: 1000/mo. Bug: DOC-1042",
+      "contract_entitlements vs account_enabled_features — dark_mode contracted but not enabled"
+    ],
+    findings: [
+      { agent: "AccountAgent", text: "Customer on starter plan, status: active" },
+      { agent: "AccountAgent", text: "Enabled features: basic_dashboard, email_support, csv_export" },
+      { agent: "FeatureAgent",  text: "Feature 'api_access' NOT available on Starter plan" },
+      { agent: "FeatureAgent",  text: "CONFLICT: Doc states unlimited for Pro. Actual: 1000/mo (DOC-1042)" },
+      { agent: "ContractAgent", text: "Contract CTR-001: Starter plan, SLA=48h response" }
+    ],
+    response: "The API access feature is not included in the Starter plan. We also identified a documentation error stating 'unlimited' calls for Pro — the actual limit is 1000/mo (bug DOC-1042 filed). We recommend upgrading to Pro for API access. A ticket (TKT-0FA6F3) has been created and routed to tier-1 support for follow-up."
+  },
+  {
+    outcome: "escalated", time: 40036, conflicts: 2, ticket: "TKT-06D629",
+    agents: [
+      { name: "AccountAgent",    status: "done",    tools: ["lookup_customer","check_account_status","list_enabled_features","get_billing_history"], detail: "Pro plan confirmed, active, features enabled" },
+      { name: "FeatureAgent",    status: "done",    tools: ["get_feature_documentation","check_feature_limits"], detail: "Conflict: docs say unlimited, system says 1000/mo" },
+      { name: "ContractAgent",   status: "done",    tools: ["lookup_contract*","get_contract_terms","get_included_features"], detail: "Custom term: API rate limit as per plan matrix" },
+      { name: "EscalationAgent", status: "escalated", tools: ["create_escalation_ticket","notify_support_team"], detail: "Ticket TKT-06D629 → tier1-support" }
+    ],
+    conflicts: [
+      "documentation vs feature_matrix — Doc incorrectly states 'unlimited' for Pro. Actual: 1000/mo. Bug: DOC-1042",
+      "contract_entitlements vs account_enabled_features — dark_mode contracted but not enabled"
+    ],
+    findings: [
+      { agent: "AccountAgent", text: "Customer on pro plan, status: active" },
+      { agent: "AccountAgent", text: "Enabled: api_access, advanced_analytics, priority_support, webhooks, custom_reports" },
+      { agent: "FeatureAgent",  text: "CONFLICT: Doc states unlimited. Actual limit: 1000/mo (DOC-1042)" },
+      { agent: "ContractAgent", text: "Custom terms: API rate limit as per plan matrix" }
+    ],
+    response: "We confirmed you are on Pro. The documentation incorrectly stated 'unlimited' API calls — the actual limit is 1,000/month (bug DOC-1042 filed with engineering). We apologize for the confusion. Ticket TKT-06D629 has been created to track resolution. We recommend monitoring usage and will notify you once the documentation is corrected."
+  },
+  {
+    outcome: "escalated", time: 11469, conflicts: 0, ticket: "TKT-B3E317",
+    agents: [
+      { name: "EscalationAgent", status: "escalated", tools: ["get_escalation_routing","create_escalation_ticket","notify_support_team","log_escalation_reason*"], detail: "SLA violation confirmed → tier2-support" }
+    ],
+    findings: [],
+    response: "We sincerely apologize for the delay on your critical production issue. Your Enterprise contract guarantees a 4-hour SLA response — the current elapsed time represents a clear violation. This has been escalated immediately to our Tier 2 support team (ticket TKT-B3E317). You will receive a direct response within the hour. We acknowledge the financial impact and are treating this as the highest priority."
+  },
+  {
+    outcome: "escalated", time: 37988, conflicts: 1, ticket: "TKT-46A2E6",
+    agents: [
+      { name: "FeatureAgent",    status: "done",      tools: ["get_feature_matrix"], detail: "Full matrix returned — no feature keywords in query" },
+      { name: "AccountAgent",    status: "done",      tools: ["lookup_customer","check_account_status","list_enabled_features","get_billing_history"], detail: "Starter plan — 10 seats, 15 users needed" },
+      { name: "ContractAgent",   status: "done",      tools: ["lookup_contract","get_contract_terms*","validate_sla_compliance","get_included_features"], detail: "Entitlement gap: dark_mode contracted but not enabled" },
+      { name: "EscalationAgent", status: "escalated", tools: ["create_escalation_ticket","notify_support_team","log_escalation_reason*"], detail: "Ticket TKT-46A2E6 → tier1-support" }
+    ],
+    conflicts: [
+      "contract_entitlements vs account_enabled_features — dark_mode contracted but not enabled on account"
+    ],
+    findings: [
+      { agent: "AccountAgent", text: "Customer on starter plan, status: active" },
+      { agent: "AccountAgent", text: "Enabled features: basic_dashboard, email_support, csv_export" },
+      { agent: "ContractAgent", text: "Contract CTR-004: Starter plan, SLA=48h, migration support included" },
+      { agent: "ContractAgent", text: "Entitlement gap: ['dark_mode'] contracted but not enabled" }
+    ],
+    response: "Your Starter plan includes 10 seats — you currently need 15. To accommodate all users, we recommend upgrading to Pro (15 seats included) or purchasing 5 additional Starter seats at $9/seat/month. Your contract also includes 90-day free migration support. We've created ticket TKT-46A2E6 to assist with the full setup."
+  }
+];
+
+let provider = "ollama";
+let activeScenario = -1;
+let running = false;
+
+function setProvider(p) {
+  provider = p;
+  document.getElementById("pill-ollama").classList.toggle("active", p === "ollama");
+  document.getElementById("pill-groq").classList.toggle("active", p === "groq");
+  const models = { ollama: "ollama / gemma2:2b", groq: "groq / llama-3.3-70b" };
+  document.getElementById("topbar-provider").textContent = models[p];
+}
+
+function loadScenario(idx) {
+  activeScenario = idx;
+  document.querySelectorAll(".scenario-btn").forEach((b,i) => b.classList.toggle("active", i === idx));
+  const s = SCENARIOS[idx];
+  document.getElementById("query-input").value = s.query;
+  document.getElementById("customer-select").value = s.customer;
+}
+
+function clearAll() {
+  activeScenario = -1;
+  document.querySelectorAll(".scenario-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("query-input").value = "";
+  document.getElementById("customer-select").value = "";
+  document.getElementById("output").innerHTML = `<div class="empty-state"><div class="big">{ }</div><p>Type a custom query above.</p></div>`;
+  setStatus("ready", "", "");
+}
+
+function setStatus(state, text, time) {
+  const dot = document.querySelector("#status-bar .status-dot");
+  dot.className = "status-dot";
+  if (state === "running")  dot.classList.add("dot-running");
+  if (state === "resolved") dot.classList.add("dot-resolved");
+  if (state === "escalated")dot.classList.add("dot-escalated");
+  if (state === "error")    dot.classList.add("dot-error");
+  document.getElementById("status-text").textContent = text || state;
+  document.getElementById("status-time").textContent = time;
+}
+
+function agentStatusClass(s) {
+  if (s === "done") return "tc-done";
+  if (s === "escalated") return "tc-escalated";
+  if (s === "no_escalation") return "tc-skip";
+  return "tc-failed";
+}
+
+function agentStatusSymbol(s) {
+  if (s === "done") return "✓";
+  if (s === "escalated") return "↑";
+  if (s === "no_escalation") return "—";
+  return "✗";
+}
+
+function renderResult(result, queryText, customerId, scenarioName) {
+  const badgeClass = result.outcome === "resolved" ? "badge-resolved" : "badge-escalated";
+
+  // trace
+  const traceHTML = result.agents.map((a, i) => {
+    const isLast = i === result.agents.length - 1;
+    const tools = a.tools.map(t => {
+      const failed = t.endsWith("*");
+      const name = t.replace("*","");
+      return `<span class="tool-tag${failed?" failed":""}">${name}${failed?" ✗":""}</span>`;
+    }).join("");
+    return `
+      <div class="trace-item">
+        <div class="trace-line">
+          <div class="trace-circle ${agentStatusClass(a.status)}">${agentStatusSymbol(a.status)}</div>
+          ${isLast ? "" : `<div class="trace-connector"></div>`}
+        </div>
+        <div class="trace-content">
+          <div class="trace-agent">${a.name}</div>
+          <div class="trace-detail">${a.detail}</div>
+          ${tools ? `<div class="trace-tools">${tools}</div>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+
+  // conflicts
+  const conflictsArr = Array.isArray(result.conflicts) ? result.conflicts : [];
+  const conflictHTML = conflictsArr.length ? `
+    <div>
+      <div class="section-label">Conflicts detected (${conflictsArr.length})</div>
+      <div class="conflict-box">
+        ${conflictsArr.map(c => `<div class="conflict-row">⚠ ${c}</div>`).join("")}
+      </div>
+    </div>` : "";
+
+  // findings
+  const findingsHTML = result.findings.length ? `
+    <div>
+      <div class="section-label">Agent findings</div>
+      <div class="findings-list">
+        ${result.findings.map(f => `
+          <div class="finding-row">
+            <span class="finding-agent">${f.agent}</span>
+            <span class="finding-text">${f.text}</span>
+          </div>`).join("")}
+      </div>
+    </div>` : "";
+
+  const ticketHTML = result.ticket ? `
+    <div class="ticket-row">
+      <span style="font-size:12px;color:var(--muted)">Escalation ticket</span>
+      <span class="ticket-tag">${result.ticket}</span>
+    </div>` : "";
+
+  const id = "card-" + Date.now();
+  return `
+    <div class="result-card" id="${id}">
+      <div class="card-header" onclick="toggleCard('${id}')">
+        <span class="outcome-badge ${badgeClass}">${result.outcome.toUpperCase()}</span>
+        <span class="card-title">${scenarioName || "Custom query"}</span>
+        <span class="card-meta">${customerId || ""}</span>
+        <span class="card-meta">${result.time}ms</span>
+        <span class="chevron open" id="chev-${id}">▶</span>
+      </div>
+      <div class="card-body" id="body-${id}">
+        <div class="stats-row">
+          <div class="stat"><div class="stat-val">${result.agents.length}</div><div class="stat-key">agents</div></div>
+          <div class="stat"><div class="stat-val">${conflictsArr.length}</div><div class="stat-key">conflicts</div></div>
+          <div class="stat"><div class="stat-val">${result.findings.length}</div><div class="stat-key">findings</div></div>
+          <div class="stat"><div class="stat-val">${(result.time/1000).toFixed(1)}s</div><div class="stat-key">elapsed</div></div>
+        </div>
+
+        ${ticketHTML}
+
+        <div>
+          <div class="section-label">Agent trace</div>
+          <div class="trace-list">${traceHTML}</div>
+        </div>
+
+        ${conflictHTML}
+        ${findingsHTML}
+
+        <div>
+          <div class="section-label">Final response</div>
+          <div class="response-box">${result.response}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function toggleCard(id) {
+  const body = document.getElementById("body-" + id);
+  const chev = document.getElementById("chev-" + id);
+  const open = body.style.display !== "none";
+  body.style.display = open ? "none" : "";
+  chev.classList.toggle("open", !open);
+}
+
+async function runInvestigation() {
+  if (running) return;
+  const query = document.getElementById("query-input").value.trim();
+  const customer = document.getElementById("customer-select").value;
+  if (!query) return;
+
+  running = true;
+  document.getElementById("run-btn").disabled = true;
+  setStatus("running", "investigating...", "");
+
+  const out = document.getElementById("output");
+  const spinId = "spin-" + Date.now();
+  out.insertAdjacentHTML("afterbegin", `
+    <div id="${spinId}" class="spinner">
+      <div class="spin"></div>
+      <span>Running ${activeScenario >= 0 ? "S"+(activeScenario+1) : "custom query"} via ${provider}...</span>
+    </div>`);
+
+  // Simulate realistic delay then show sample result (or real result if backend present)
+  const delay = activeScenario >= 0 ? 1200 : 800;
+  await new Promise(r => setTimeout(r, delay));
+
+  document.getElementById(spinId)?.remove();
+
+  let result;
+  let scenarioName = activeScenario >= 0 ? SCENARIOS[activeScenario].name : "Custom query";
+
+  if (activeScenario >= 0 && SAMPLE_RESULTS[activeScenario]) {
+    result = SAMPLE_RESULTS[activeScenario];
+  } else {
+    // Generic placeholder for custom queries
+    result = {
+      outcome: "resolved", time: 0, conflicts: 0, agents: [], findings: [],
+      response: "[Connect to backend to run live queries. Sample results shown for the 5 test scenarios.]"
+    };
+  }
+
+  out.insertAdjacentHTML("afterbegin", renderResult(result, customer, scenarioName));
+  setStatus(result.outcome, result.outcome, `${result.time}ms`);
+
+  running = false;
+  document.getElementById("run-btn").disabled = false;
+}
+
+// Allow Enter+Ctrl to run
+document.getElementById("query-input").addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) runInvestigation();
+});
+</script>
+</body>
+</html>

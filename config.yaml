@@ -1,0 +1,76 @@
+llm:
+  provider: groq          # "ollama" | "groq"
+  ollama:
+    base_url: "http://localhost:11434"
+    model: "gemma2:2b"      # any model pulled in Ollama
+    temperature: 0.1
+    timeout: 120
+  groq:
+    model: "llama-3.3-70b-versatile" # any Groq-supported model
+    temperature: 0.1
+    max_tokens: 2048
+
+agents:
+  orchestrator:
+    name: "Orchestrator"
+    max_plan_retries: 2
+    synthesis_max_tokens: 1024
+  account:
+    name: "AccountAgent"
+    max_tool_calls: 5
+  feature:
+    name: "FeatureAgent"
+    max_tool_calls: 5
+  contract:
+    name: "ContractAgent"
+    max_tool_calls: 5
+  escalation:
+    name: "EscalationAgent"
+    max_tool_calls: 4
+
+memory:
+  conversation_window: 10       # last N turns kept
+  max_findings_per_agent: 20    # cap agent findings stored
+  max_context_tokens: 3000      # soft limit before trimming
+
+tools:
+  simulate_latency: true
+  latency_range_ms: [50, 300]   # min, max
+  failure_rate: 0.00            # 0% random tool failures
+  timeout_seconds: 5
+
+retry:
+  max_attempts: 3
+  backoff_factor: 1.5           # exponential backoff multiplier
+  retry_on: ["ToolTimeoutError", "ToolFailureError"]
+
+escalation:
+  priority_rules:
+    sla_violation: "urgent"
+    revenue_impact: "high"
+    production_down: "urgent"
+    general: "normal"
+  routing:
+    urgent: "tier3-support"
+    high: "tier2-support"
+    normal: "tier1-support"
+  sla_response_hours: 24
+
+logging:
+  level: "INFO"                 # DEBUG | INFO | WARNING | ERROR
+  verbose_agent_reasoning: false
+
+langfuse:
+  enabled: true
+  host: "https://cloud.langfuse.com"
+  # Keys are read from environment: LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY
+
+output:
+  results_dir: "results"
+  save_json: true
+  save_traces: true
+
+mock_data:
+  customers_file: "tools/mock_data/customers.json"
+  features_file: "tools/mock_data/features.json"
+  contracts_file: "tools/mock_data/contracts.json"

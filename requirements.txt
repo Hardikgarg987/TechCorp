@@ -1,0 +1,32 @@
+# TechCorp Agentic AI Support System — Dependencies
+# Install: pip install -r requirements.txt
+
+# LangChain core
+langchain>=0.3.0
+langchain-core>=0.3.0
+
+# LangGraph — required by spec (orchestration framework)
+langgraph>=0.2.0
+
+# LLM providers (active one set in config.yaml)
+langchain-ollama>=0.2.0
+langchain-groq>=0.2.0
+
+# Observability
+langfuse>=2.0.0
+
+# Config & utils
+pyyaml>=6.0
+tenacity>=8.2.0
+
+# Type hints & data validation
+pydantic>=2.0.0
+
+# Async
+anyio>=4.0.0
+
+# Env loading
+python-dotenv>=1.0.0
+
+# UI
+streamlit>=1.35.0

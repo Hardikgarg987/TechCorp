@@ -1,0 +1,74 @@
+{
+  "CUST-001": {
+    "customer_id": "CUST-001",
+    "name": "Acme Corp",
+    "email": "admin@acme.com",
+    "plan": "starter",
+    "seats": 5,
+    "account_status": "active",
+    "contract_id": "CTR-001",
+    "enabled_features": ["basic_dashboard", "email_support", "csv_export"],
+    "billing": [
+      {"date": "2025-01-01", "amount": 49.00, "status": "paid"},
+      {"date": "2025-02-01", "amount": 49.00, "status": "paid"},
+      {"date": "2025-03-01", "amount": 49.00, "status": "paid"}
+    ]
+  },
+  "CUST-002": {
+    "customer_id": "CUST-002",
+    "name": "BetaTech Inc",
+    "email": "support@betatech.io",
+    "plan": "pro",
+    "seats": 15,
+    "account_status": "active",
+    "contract_id": "CTR-002",
+    "enabled_features": ["api_access", "advanced_analytics", "priority_support", "webhooks", "custom_reports"],
+    "billing": [
+      {"date": "2025-01-01", "amount": 299.00, "status": "paid"},
+      {"date": "2025-02-01", "amount": 299.00, "status": "paid"},
+      {"date": "2025-03-01", "amount": 299.00, "status": "paid"}
+    ]
+  },
+  "CUST-003": {
+    "customer_id": "CUST-003",
+    "name": "GlobalSync Ltd",
+    "email": "it@globalsync.com",
+    "plan": "enterprise",
+    "seats": 200,
+    "account_status": "active",
+    "contract_id": "CTR-003",
+    "enabled_features": ["api_access", "advanced_analytics", "priority_support", "webhooks", "custom_reports", "sso", "dedicated_support", "custom_integrations"],
+    "billing": [
+      {"date": "2025-01-01", "amount": 1999.00, "status": "paid"},
+      {"date": "2025-02-01", "amount": 1999.00, "status": "paid"},
+      {"date": "2025-03-01", "amount": 1999.00, "status": "overdue"}
+    ]
+  },
+  "CUST-004": {
+    "customer_id": "CUST-004",
+    "name": "MigrateNow Co",
+    "email": "admin@migratenow.com",
+    "plan": "starter",
+    "seats": 10,
+    "account_status": "active",
+    "contract_id": "CTR-004",
+    "enabled_features": ["basic_dashboard", "email_support", "csv_export"],
+    "billing": [
+      {"date": "2025-01-01", "amount": 49.00, "status": "paid"},
+      {"date": "2025-02-01", "amount": 49.00, "status": "paid"}
+    ]
+  },
+  "CUST-005": {
+    "customer_id": "CUST-005",
+    "name": "DarkModeUser",
+    "email": "user@dmtest.com",
+    "plan": "pro",
+    "seats": 3,
+    "account_status": "active",
+    "contract_id": "CTR-005",
+    "enabled_features": ["api_access", "advanced_analytics", "priority_support"],
+    "billing": [
+      {"date": "2025-02-01", "amount": 299.00, "status": "paid"}
+    ]
+  }
+}

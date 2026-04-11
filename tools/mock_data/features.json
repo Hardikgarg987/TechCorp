@@ -1,0 +1,107 @@
+{
+  "plans": {
+    "starter": {
+      "display_name": "Starter",
+      "price_monthly": 49,
+      "features": {
+        "basic_dashboard": {"included": true, "limit": null},
+        "email_support": {"included": true, "limit": null},
+        "csv_export": {"included": true, "limit": "100/month"},
+        "api_access": {"included": false, "limit": null},
+        "advanced_analytics": {"included": false, "limit": null},
+        "priority_support": {"included": false, "limit": null},
+        "webhooks": {"included": false, "limit": null},
+        "custom_reports": {"included": false, "limit": null},
+        "sso": {"included": false, "limit": null},
+        "dedicated_support": {"included": false, "limit": null},
+        "custom_integrations": {"included": false, "limit": null},
+        "dark_mode": {"included": true, "limit": null}
+      },
+      "seats_included": 5,
+      "extra_seat_price": 9
+    },
+    "pro": {
+      "display_name": "Pro",
+      "price_monthly": 299,
+      "features": {
+        "basic_dashboard": {"included": true, "limit": null},
+        "email_support": {"included": true, "limit": null},
+        "csv_export": {"included": true, "limit": "unlimited"},
+        "api_access": {"included": true, "limit": "1000_calls_per_month"},
+        "advanced_analytics": {"included": true, "limit": null},
+        "priority_support": {"included": true, "limit": null},
+        "webhooks": {"included": true, "limit": "10_webhooks"},
+        "custom_reports": {"included": true, "limit": "50/month"},
+        "sso": {"included": false, "limit": null},
+        "dedicated_support": {"included": false, "limit": null},
+        "custom_integrations": {"included": false, "limit": null},
+        "dark_mode": {"included": true, "limit": null}
+      },
+      "seats_included": 15,
+      "extra_seat_price": 15
+    },
+    "enterprise": {
+      "display_name": "Enterprise",
+      "price_monthly": 1999,
+      "features": {
+        "basic_dashboard": {"included": true, "limit": null},
+        "email_support": {"included": true, "limit": null},
+        "csv_export": {"included": true, "limit": "unlimited"},
+        "api_access": {"included": true, "limit": "unlimited"},
+        "advanced_analytics": {"included": true, "limit": null},
+        "priority_support": {"included": true, "limit": null},
+        "webhooks": {"included": true, "limit": "unlimited"},
+        "custom_reports": {"included": true, "limit": "unlimited"},
+        "sso": {"included": true, "limit": null},
+        "dedicated_support": {"included": true, "limit": null},
+        "custom_integrations": {"included": true, "limit": null},
+        "dark_mode": {"included": true, "limit": null}
+      },
+      "seats_included": 200,
+      "extra_seat_price": 8
+    }
+  },
+  "feature_docs": {
+    "api_access": {
+      "description": "RESTful API access for automation workflows",
+      "setup_steps": [
+        "Navigate to Settings > API Keys",
+        "Generate a new API key with desired scopes",
+        "Store your key securely — it is shown only once",
+        "Include header: Authorization: Bearer <YOUR_KEY>",
+        "Rate limits apply per plan — check your plan's API limit"
+      ],
+      "known_issues": {
+        "pro_plan_limit_discrepancy": "Documentation incorrectly states 'unlimited' for Pro plan. Actual limit is 1000 calls/month. Bug tracked in DOC-1042."
+      }
+    },
+    "dark_mode": {
+      "description": "System-wide dark color theme",
+      "setup_steps": [
+        "Go to Settings > Appearance",
+        "Toggle 'Dark Mode' switch to ON",
+        "Changes apply immediately — no page reload needed",
+        "Dark mode preference is saved per user account"
+      ]
+    },
+    "webhooks": {
+      "description": "HTTP callbacks for real-time event notifications",
+      "setup_steps": [
+        "Navigate to Settings > Integrations > Webhooks",
+        "Click 'Add Webhook'",
+        "Enter your endpoint URL (must be HTTPS)",
+        "Select event types to subscribe to",
+        "Save and test using the 'Send Test Event' button"
+      ]
+    },
+    "sso": {
+      "description": "Single Sign-On via SAML 2.0 or OIDC",
+      "setup_steps": [
+        "Contact your dedicated support rep to enable SSO",
+        "Provide your Identity Provider metadata URL",
+        "Configure attribute mapping as instructed",
+        "Test with a sandbox user before full rollout"
+      ]
+    }
+  }
+}

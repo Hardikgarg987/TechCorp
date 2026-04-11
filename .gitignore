@@ -1,0 +1,13 @@
+# Environment — never commit real keys
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Results (generated at runtime)
+results/
+
+# Streamlit
+.streamlit/

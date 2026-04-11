@@ -1,0 +1,81 @@
+{
+  "CTR-001": {
+    "contract_id": "CTR-001",
+    "customer_id": "CUST-001",
+    "plan": "starter",
+    "start_date": "2024-01-01",
+    "end_date": "2026-01-01",
+    "sla": {
+      "response_time_hours": 48,
+      "uptime_guarantee_percent": 99.5,
+      "support_tier": "standard"
+    },
+    "included_features": ["basic_dashboard", "email_support", "csv_export", "dark_mode"],
+    "custom_terms": [],
+    "special_agreements": []
+  },
+  "CTR-002": {
+    "contract_id": "CTR-002",
+    "customer_id": "CUST-002",
+    "plan": "pro",
+    "start_date": "2024-03-15",
+    "end_date": "2026-03-15",
+    "sla": {
+      "response_time_hours": 24,
+      "uptime_guarantee_percent": 99.9,
+      "support_tier": "priority"
+    },
+    "included_features": ["api_access", "advanced_analytics", "priority_support", "webhooks", "custom_reports", "dark_mode"],
+    "custom_terms": ["API rate limit as per plan matrix"],
+    "special_agreements": []
+  },
+  "CTR-003": {
+    "contract_id": "CTR-003",
+    "customer_id": "CUST-003",
+    "plan": "enterprise",
+    "start_date": "2023-06-01",
+    "end_date": "2026-06-01",
+    "sla": {
+      "response_time_hours": 4,
+      "uptime_guarantee_percent": 99.99,
+      "support_tier": "dedicated"
+    },
+    "included_features": ["api_access", "advanced_analytics", "priority_support", "webhooks", "custom_reports", "sso", "dedicated_support", "custom_integrations", "dark_mode"],
+    "custom_terms": [
+      "Dedicated support engineer assigned",
+      "Monthly business review calls",
+      "Custom SLA penalties apply: $500/day for breaches beyond 4-hour window"
+    ],
+    "special_agreements": ["early_access_features", "volume_discount_15pct"]
+  },
+  "CTR-004": {
+    "contract_id": "CTR-004",
+    "customer_id": "CUST-004",
+    "plan": "starter",
+    "start_date": "2025-01-15",
+    "end_date": "2026-01-15",
+    "sla": {
+      "response_time_hours": 48,
+      "uptime_guarantee_percent": 99.5,
+      "support_tier": "standard"
+    },
+    "included_features": ["basic_dashboard", "email_support", "csv_export", "dark_mode"],
+    "custom_terms": ["Migrated from CompetitorX platform — onboarding support included for 90 days"],
+    "special_agreements": ["free_migration_support"]
+  },
+  "CTR-005": {
+    "contract_id": "CTR-005",
+    "customer_id": "CUST-005",
+    "plan": "pro",
+    "start_date": "2025-02-01",
+    "end_date": "2026-02-01",
+    "sla": {
+      "response_time_hours": 24,
+      "uptime_guarantee_percent": 99.9,
+      "support_tier": "priority"
+    },
+    "included_features": ["api_access", "advanced_analytics", "priority_support", "dark_mode"],
+    "custom_terms": [],
+    "special_agreements": []
+  }
+}
