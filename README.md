@@ -236,3 +236,17 @@ llm:
 ```
 
 That's it.
+
+## Routing and local diagnostics
+
+This project supersedes the archived [feedback experiment](https://github.com/Hardikgarg987/Techcorp_with_feedback).
+The live graph follows the supervisor plan, skips completed specialists and
+escalates conflicting evidence once before resolution. The archived version
+retains the alternative supervisor loop and UI for comparison.
+
+Set TECHCORP_TRACE=1 before starting the live graph to print node names,
+elapsed time and finding counts to stderr. These traces omit query text,
+customer IDs and finding contents. Tracing is off by default and the
+offline sample does not invoke the live graph.
+
+Run the offline checks with `python -m pytest -q test_sample.py test_routing.py`.

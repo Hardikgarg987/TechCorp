@@ -18,6 +18,7 @@ import time
 from langgraph.graph import StateGraph, END
 
 from agents.base_agent import BaseNode, GraphState, get_llm
+from agents.routing import next_step, traced_node
 from agents.account_agent import AccountNode
 from agents.contract_agent import ContractNode
 from agents.escalation_agent import EscalationNode
@@ -195,117 +196,33 @@ def build_graph() -> StateGraph:
     """
     Constructs the LangGraph StateGraph.
 
-    Flow:
-      supervisor → [parallel agents] → sequential agents → conflict_resolver → synthesiser → END
-
-    Routing is conditional — the supervisor's plan dict drives which nodes run.
+    Visit planned specialists in order, then escalate and resolve conflicts
+    when needed. The final step synthesises the customer response.
     """
     graph = StateGraph(GraphState)
-
-    # Add all nodes
-    graph.add_node("supervisor",         SupervisorNode())
-    graph.add_node("AccountAgent",       AccountNode())
-    graph.add_node("FeatureAgent",       FeatureNode())
-    graph.add_node("ContractAgent",      ContractNode())
-    graph.add_node("EscalationAgent",    EscalationNode())
-    graph.add_node("conflict_resolver",  ConflictResolverNode())
-    graph.add_node("synthesiser",        SynthesiserNode())
+    graph.add_node("supervisor", traced_node("supervisor", SupervisorNode()))
+    for name, factory in AGENT_NODES.items():
+        graph.add_node(name, traced_node(name, factory()))
+    graph.add_node("conflict_resolver", traced_node("conflict_resolver", ConflictResolverNode()))
+    graph.add_node("synthesiser", traced_node("synthesiser", SynthesiserNode()))
 
     # Entry point
     graph.set_entry_point("supervisor")
 
-    # Conditional routing from supervisor based on plan
-    def route_from_supervisor(state: GraphState) -> str:
-        plan = state.get("plan", {})
-        parallel = plan.get("parallel", [])
-        sequential = plan.get("sequential", [])
+    destinations = [*AGENT_NODES, "conflict_resolver", "synthesiser"]
 
-        # First: run parallel agents (if any valid ones)
-        valid_parallel = [a for a in parallel if a in AGENT_NODES and a != "EscalationAgent"]
-        if valid_parallel:
-            return valid_parallel[0]  # LangGraph fans out from here via parallel edges
+    def router_for(source):
+        def route(state: GraphState) -> str:
+            return next_step(state, AGENT_NODES, source)
+        return route
 
-        # Then: run first sequential agent
-        valid_seq = [a for a in sequential if a in AGENT_NODES]
-        if valid_seq:
-            return valid_seq[0]
-
-        # No agents needed — go straight to synthesis
-        return "synthesiser"
-
-    # We use a hub-and-spoke pattern:
-    # supervisor decides first agent; after each agent, a router decides what runs next
-    graph.add_conditional_edges(
-        "supervisor",
-        route_from_supervisor,
-        {
-            "AccountAgent":    "AccountAgent",
-            "FeatureAgent":    "FeatureAgent",
-            "ContractAgent":   "ContractAgent",
-            "EscalationAgent": "EscalationAgent",
-            "synthesiser":     "synthesiser",
-        }
-    )
-
-    # After each specialist agent, route to the next pending agent or conflict resolver
-    for agent_name in ["AccountAgent", "FeatureAgent", "ContractAgent", "EscalationAgent"]:
-        graph.add_conditional_edges(
-            agent_name,
-            _make_next_agent_router(agent_name),
-            {
-                "AccountAgent":    "AccountAgent",
-                "FeatureAgent":    "FeatureAgent",
-                "ContractAgent":   "ContractAgent",
-                "EscalationAgent": "EscalationAgent",
-                "conflict_resolver": "conflict_resolver",
-                "synthesiser":     "synthesiser",
-            }
-        )
+    for source in ["supervisor", *AGENT_NODES]:
+        graph.add_conditional_edges(source, router_for(source), destinations)
 
     graph.add_edge("conflict_resolver", "synthesiser")
     graph.add_edge("synthesiser", END)
 
     return graph.compile()
-
-
-def _make_next_agent_router(current_agent: str):
-    """
-    Returns a routing function for the given agent.
-    After current_agent completes, decides which node to visit next
-    based on the plan and what has already completed.
-    """
-    def router(state: GraphState) -> str:
-        plan = state.get("plan", {})
-        completed = set(state.get("completed_agents", []))
-        conflicts = state.get("conflicts", [])
-
-        all_planned = plan.get("parallel", []) + plan.get("sequential", [])
-        valid_planned = [a for a in all_planned if a in AGENT_NODES]
-
-        # Find next agent that hasn't run yet (respecting order)
-        for agent in valid_planned:
-            if agent not in completed and agent != "EscalationAgent":
-                return agent
-
-        # Check if escalation is needed
-        needs_escalation = plan.get("needs_escalation", False)
-        if not needs_escalation:
-            # Check findings for escalation triggers
-            findings = state.get("findings", [])
-            query = state.get("query", "").lower()
-            sla_violated = any("SLA VIOLATED" in f for f in findings)
-            revenue_hit = any(kw in query for kw in ["revenue", "cost us", "production down"])
-            needs_escalation = sla_violated or revenue_hit or bool(conflicts)
-
-        if needs_escalation and "EscalationAgent" not in completed:
-            return "EscalationAgent"
-
-        # Go to conflict resolver if there are conflicts, else straight to synthesis
-        if conflicts:
-            return "conflict_resolver"
-        return "synthesiser"
-
-    return router
 
 
 # ── Public runner ─────────────────────────────────────────────────────────────
