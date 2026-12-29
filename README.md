@@ -1,8 +1,8 @@
 # TechCorp Agentic AI Support System
 
-A production-grade multi-agent AI customer support system built with LangChain,
-Ollama (Gemma 4B), and Langfuse. Every parameter is driven by `config.yaml` —
-nothing is hardcoded in the agent or tool code.
+A LangGraph support assistant that routes questions to specialized agents using mock customer, feature and contract records. The default model provider is Groq. Ollama and Langfuse tracing are optional.
+
+Try the account and contract scenarios with fictional data. External model providers receive the prompts sent to them.
 
 ---
 
@@ -49,36 +49,13 @@ AccountAgent  FeatureAgent  ContractAgent  EscalationAgent
 pip install -r requirements.txt
 ```
 
-### 2. Pull the Ollama model
+### 2. Choose a provider
 
-```bash
-ollama pull gemma2:2b
-# or for better results:
-ollama pull gemma2:9b
-```
+Copy `.env.example` to `.env` and set `GROQ_API_KEY` for the default Groq provider. To use a local model instead, run `ollama pull gemma2:2b`, start Ollama and set `TECHCORP_LLM__PROVIDER=ollama` in the environment.
 
-### 3. (Optional) Configure Langfuse
+### 3. Start the interface
 
-```bash
-export LANGFUSE_PUBLIC_KEY=pk-lf-...
-export LANGFUSE_SECRET_KEY=sk-lf-...
-```
-
-If keys are not set, the system runs silently without tracing.
-
-### 4. (Optional) Switch to Groq
-
-```bash
-export GROQ_API_KEY=gsk_...
-```
-
-Then edit `config.yaml`:
-```yaml
-llm:
-  provider: groq
-```
-
-No other code changes needed.
+Run `python -m streamlit run ui.py`. Select a sample customer and try a quick scenario. Tracing defaults to off. To enable it for synthetic examples, set `TECHCORP_LANGFUSE__ENABLED=true` and configure the Langfuse keys.
 
 ---
 
@@ -133,7 +110,7 @@ Set these environment variables in Render:
 - `PYTHON_VERSION=3.11.11`
 - `TECHCORP_LLM__PROVIDER=groq`
 - `GROQ_API_KEY=<your key>`
-- `TECHCORP_LANGFUSE__ENABLED=true` (or `false` if you want to disable tracing)
+- `TECHCORP_LANGFUSE__ENABLED=false` by default
 - `LANGFUSE_PUBLIC_KEY=<optional>`
 - `LANGFUSE_SECRET_KEY=<optional>`
 - `LANGFUSE_BASE_URL=https://cloud.langfuse.com`
@@ -206,7 +183,7 @@ All settings in `config.yaml`. Override any value with env var:
 
 | Key | Default | Description |
 |---|---|---|
-| `llm.provider` | `ollama` | Active LLM: `ollama` or `groq` |
+| `llm.provider` | `groq` | Active LLM: `ollama` or `groq` |
 | `llm.ollama.model` | `gemma2:2b` | Any model pulled in Ollama |
 | `tools.failure_rate` | `0.05` | Fraction of tool calls that randomly fail |
 | `tools.latency_range_ms` | `[50, 300]` | Simulated tool response time |
