@@ -1,5 +1,8 @@
 # TechCorp Agentic AI Support System
 
+[Open the support desk](https://techcorp-ai-support-djpn.onrender.com/) · Try the fictional SLA ticket and adjust the number of hours. The sample needs no account or API key. The first visit can take a moment.
+
+
 ### Try a sample ticket
 
 Run `python -m pip install streamlit pyyaml python-dotenv` and `python -m streamlit run ui.py`. Choose **SLA violation** and vary the wait time to see when the example crosses its contractual target. Sample mode uses the bundled records and local rules. It never calls an LLM or sends tickets. Install the full dependencies below before switching to live agents.
