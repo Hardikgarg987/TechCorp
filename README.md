@@ -1,5 +1,10 @@
 # TechCorp Agentic AI Support System
 
+### Try a sample ticket
+
+Run `python -m pip install streamlit pyyaml python-dotenv` and `python -m streamlit run ui.py`. Choose **SLA violation** and vary the wait time to see when the example crosses its contractual target. Sample mode uses the bundled records and local rules. It never calls an LLM or sends tickets. Install the full dependencies below before switching to live agents.
+
+
 A LangGraph support assistant that routes questions to specialized agents using mock customer, feature and contract records. The default model provider is Groq. Ollama and Langfuse tracing are optional.
 
 Try the account and contract scenarios with fictional data. External model providers receive the prompts sent to them.
