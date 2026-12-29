@@ -17,9 +17,6 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).parent / ".env")
 
 from config_loader import get
-from agents.orchestrator import run_graph
-from monitoring.tracing_utils import investigation_trace, update_trace_output, flush as lf_flush
-
 logging.basicConfig(level=logging.WARNING)
 
 def _load_customers() -> dict:
@@ -54,6 +51,50 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+if st.sidebar.radio("Mode", ["Sample tickets", "Live agents"]) == "Sample tickets":
+    st.title("Support desk")
+    st.caption("Interactive sample · Bundled mock records · No model calls")
+    customers = _load_customers()
+    contracts = json.loads((Path(__file__).parent / get("mock_data.contracts_file")).read_text(encoding="utf-8"))
+    tickets = {item["name"]: item for item in TEST_SCENARIOS}
+    scenario = tickets[st.selectbox("Choose a ticket", list(tickets))]
+    customer = customers[scenario["customer_id"]]
+    contract = contracts[customer["contract_id"]]
+    st.subheader(scenario["query"])
+    cols = st.columns(3)
+    cols[0].metric("Plan", customer["plan"].title())
+    cols[1].metric("Seats", customer["seats"])
+    cols[2].metric("Response target", str(contract["sla"]["response_time_hours"]) + " hours")
+    st.subheader("Check the evidence")
+    if scenario["id"] == 4:
+        hours = st.number_input("Hours since the request", min_value=0, value=240)
+        limit = contract["sla"]["response_time_hours"]
+        if hours > limit:
+            st.warning(f"Escalate for review. The reported wait exceeds the sample target by {hours - limit} hours.")
+        else:
+            st.info("The reported wait is within the sample target.")
+    elif scenario["id"] == 5:
+        seats = st.number_input("Requested seats", min_value=1, value=15)
+        st.info(f"Additional seats to discuss: {max(0, seats - customer['seats'])}")
+    else:
+        feature = "dark_mode" if scenario["id"] == 1 else "api_access"
+        st.write("Feature", feature.replace("_", " ").title())
+        st.write("In sample contract", feature in contract["included_features"])
+        st.write("Enabled on account", feature in customer["enabled_features"])
+        if feature == "api_access":
+            st.info("Access alone does not establish a usage quota. Check the contract terms before promising a limit.")
+    with st.expander("View sample contract"):
+        st.json(contract)
+    st.caption("These checks use fixed rules. Switch to Live agents for model-based routing. No ticket has been sent.")
+    st.stop()
+
+try:
+    from agents.orchestrator import run_graph
+    from monitoring.tracing_utils import investigation_trace, update_trace_output, flush as lf_flush
+except ImportError:
+    st.info("Live mode requires the full dependencies. Install requirements.txt or return to the sample.")
+    st.stop()
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
