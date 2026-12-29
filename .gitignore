@@ -11,3 +11,5 @@ results/
 
 # Streamlit
 .streamlit/
+
+.DS_Store

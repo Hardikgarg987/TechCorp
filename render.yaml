@@ -20,4 +20,4 @@ services:
       - key: LANGFUSE_BASE_URL
         value: https://cloud.langfuse.com
       - key: TECHCORP_LANGFUSE__ENABLED
-        value: true
+        value: "false"

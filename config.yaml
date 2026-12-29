@@ -61,7 +61,7 @@ logging:
   verbose_agent_reasoning: false
 
 langfuse:
-  enabled: true
+  enabled: false
   host: "https://cloud.langfuse.com"
   # Keys are read from environment: LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY
 
